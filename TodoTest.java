@@ -1,0 +1,56 @@
+package tag01;
+
+import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.Page;
+import com.microsoft.playwright.junit.UsePlaywright;
+import com.microsoft.playwright.options.AriaRole;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import java.util.regex.Pattern;
+
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+
+// @UsePlaywright: Playwright startet den Browser und gibt jedem Test
+// eine frische Page in einem eigenen BrowserContext -> Tests sind isoliert.
+@UsePlaywright
+class TodoTest {
+
+    private static final String URL = "https://demo.playwright.dev/todomvc";
+
+    @BeforeEach
+    void openApp(Page page) {
+        page.navigate(URL);
+    }
+
+    @Test
+    @DisplayName("Seite lädt mit dem richtigen Titel")
+    void pageHasTitle(Page page) {
+        assertThat(page).hasTitle(Pattern.compile("TodoMVC"));
+    }
+
+    @Test
+    @DisplayName("Neues Todo wird in der Liste angezeigt")
+    void addTodo(Page page) {
+        Locator input = page.getByPlaceholder("What needs to be done?");
+        input.fill("Ticket Wien-Salzburg kaufen");
+        input.press("Enter");
+
+        assertThat(page.getByTestId("todo-title"))
+                .hasText("Ticket Wien-Salzburg kaufen");
+    }
+
+    @Test
+    @DisplayName("Erledigtes Todo wird als completed markiert")
+    void completeTodo(Page page) {
+        Locator input = page.getByPlaceholder("What needs to be done?");
+        input.fill("Vorteilscard verlängern");
+        input.press("Enter");
+
+        page.getByRole(AriaRole.CHECKBOX, new Page.GetByRoleOptions().setName("Toggle Todo")).check();
+
+        assertThat(page.getByTestId("todo-item"))
+                .hasClass(Pattern.compile("completed"));
+    }
+}
