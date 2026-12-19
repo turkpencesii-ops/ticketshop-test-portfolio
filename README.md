@@ -1,12 +1,11 @@
-# Großer Titel
-## Zwischenüberschrift
-Normaler Text.
+## Tech-Stack
 
-- Aufzählungspunkt
-- noch ein Punkt
+(Liste: Sprache, Tools, Version)
 
-`Code im Text`
+## Tests ausführen
 
-    ```
-    mvn test
-    ```
+(Die zwei Befehle: Browser installieren, Tests starten)
+
+## Inhalt
+
+(Welche Tests gibt es? Ein Punkt pro Test)
