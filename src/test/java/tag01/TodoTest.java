@@ -7,6 +7,7 @@ import com.microsoft.playwright.options.AriaRole;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import java.util.List;
 
 import java.util.regex.Pattern;
 
@@ -52,5 +53,30 @@ class TodoTest {
 
         assertThat(page.getByTestId("todo-item"))
                 .hasClass(Pattern.compile("completed"));
+    }
+
+    @Test
+    @DisplayName("Drei Todos werden hinzugefügt und gelöscht")
+    void addThreeTodos(Page page) {
+        Locator input = page.getByPlaceholder("What needs to be done?");
+
+        List<String> todos = List.of(
+                "Ticket Wien-Salzburg kaufen",
+                "Sitzplatz reservieren",
+                "Vorteilscard verlängern");
+
+        for (String todo : todos) {
+            input.fill(todo);
+            input.press("Enter");
+        }
+        Locator todoItems = page.locator(".todo-list li");
+
+        for (int i = 0; i < todos.size(); i++) {
+            Locator firstTodo = todoItems.first();
+            firstTodo.hover();
+            firstTodo.locator("button.destroy").click();
+        }
+
+        assertThat(todoItems).hasCount(0);
     }
 }
