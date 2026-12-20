@@ -101,7 +101,8 @@ class TodoTest {
         }
 
         // Erstes Todo löschen
-        Locator todoItems = page.locator(".todo-list li");
+        Locator todoItems = page.getByTestId("todo-item");
+        assertThat(todoItems).hasCount(3);
 
         Locator firstTodo = todoItems.first();
         firstTodo.hover();
