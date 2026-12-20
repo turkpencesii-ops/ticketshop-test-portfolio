@@ -79,4 +79,36 @@ class TodoTest {
 
         assertThat(todoItems).hasCount(0);
     }
+
+
+
+    @Test
+    @DisplayName("Ein bestimmtes Todo wird gelöscht")
+    void deleteOneTodo(Page page) {
+
+        Locator input = page.getByPlaceholder("What needs to be done?");
+
+        List<String> todos = List.of(
+                "Ticket Wien-Salzburg kaufen",
+                "Sitzplatz reservieren",
+                "Vorteilscard verlängern"
+        );
+
+        // Drei Todos anlegen
+        for (String todo : todos) {
+            input.fill(todo);
+            input.press("Enter");
+        }
+
+        // Erstes Todo löschen
+        Locator todoItems = page.locator(".todo-list li");
+
+        Locator firstTodo = todoItems.first();
+        firstTodo.hover();
+        firstTodo.locator("button.destroy").click();
+
+        // Prüfen, ob zwei Todos übrig bleiben
+        assertThat(todoItems).hasCount(2);
+    }
+
 }
