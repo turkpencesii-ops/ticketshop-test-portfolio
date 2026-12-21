@@ -69,7 +69,8 @@ class TodoTest {
             input.fill(todo);
             input.press("Enter");
         }
-        Locator todoItems = page.locator(".todo-list li");
+        Locator todoItems = page.getByTestId("todo-item");
+        assertThat(todoItems).hasCount(3);
 
         for (int i = 0; i < todos.size(); i++) {
             Locator firstTodo = todoItems.first();
@@ -85,31 +86,33 @@ class TodoTest {
     @Test
     @DisplayName("Ein bestimmtes Todo wird gelöscht")
     void deleteOneTodo(Page page) {
-
+        
         Locator input = page.getByPlaceholder("What needs to be done?");
 
         List<String> todos = List.of(
                 "Ticket Wien-Salzburg kaufen",
                 "Sitzplatz reservieren",
-                "Vorteilscard verlängern"
-        );
+                "Vorteilscard verlängern");
 
         // Drei Todos anlegen
         for (String todo : todos) {
             input.fill(todo);
             input.press("Enter");
         }
-
-        // Erstes Todo löschen
+        // Ausgangszustand prüfen
         Locator todoItems = page.getByTestId("todo-item");
         assertThat(todoItems).hasCount(3);
 
-        Locator firstTodo = todoItems.first();
-        firstTodo.hover();
-        firstTodo.locator("button.destroy").click();
+        // Bestimmtes Todo finden und löschen
+        Locator ziel = todoItems.filter(
+                new Locator.FilterOptions().setHasText("Sitzplatz reservieren"));
+        ziel.hover();
+        ziel.getByRole(AriaRole.BUTTON,
+                new Locator.GetByRoleOptions().setName("Delete")).click();
 
-        // Prüfen, ob zwei Todos übrig bleiben
+        // Ergebnis prüfen
         assertThat(todoItems).hasCount(2);
+        assertThat(page.getByText("Sitzplatz reservieren")).not().isVisible();
     }
 
 }
