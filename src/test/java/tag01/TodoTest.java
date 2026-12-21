@@ -74,7 +74,7 @@ class TodoTest {
         for (int i = 0; i < todos.size(); i++) {
             Locator firstTodo = todoItems.first();
             firstTodo.hover();
-            firstTodo.locator("button.destroy").click();
+            firstTodo.getByRole(AriaRole.BUTTON,new Locator.GetByRoleOptions().setName("Delete")).click();
         }
 
         assertThat(todoItems).hasCount(0);
