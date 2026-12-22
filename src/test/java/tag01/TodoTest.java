@@ -86,7 +86,7 @@ class TodoTest {
     @Test
     @DisplayName("Ein bestimmtes Todo wird gelöscht")
     void deleteOneTodo(Page page) {
-        
+
         Locator input = page.getByPlaceholder("What needs to be done?");
 
         List<String> todos = List.of(
@@ -114,5 +114,7 @@ class TodoTest {
         assertThat(todoItems).hasCount(2);
         assertThat(page.getByText("Sitzplatz reservieren")).not().isVisible();
     }
+
+
 
 }
