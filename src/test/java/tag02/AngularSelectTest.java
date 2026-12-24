@@ -31,8 +31,12 @@ class AngularSelectTest {
                 new Locator.GetByRoleOptions().setName("Favorite food")
         );
 
+        assertThat(dropdown).not().containsText("Steak");
+
         // 2. Dropdown öffnen
         dropdown.click();
+
+        assertThat(dropdown).hasAttribute("aria-expanded", "true");
 
         // 3. Option Steak auswählen
         page.getByRole(
