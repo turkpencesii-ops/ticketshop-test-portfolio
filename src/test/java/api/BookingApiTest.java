@@ -83,4 +83,71 @@ class BookingApiTest {
                 .then()
                 .statusCode(400);
     }
+
+    @Test
+    void deleteBookingWithToken() {
+
+        // 1. Buchung anlegen
+        int bookingId =
+                given()
+                        .baseUri(BASE_URL)
+                        .contentType(ContentType.JSON)
+                        .body("""
+                            {
+                                "firstname": "Burak",
+                                "lastname": "Test",
+                                "totalprice": 100,
+                                "depositpaid": true,
+                                "bookingdates": {
+                                    "checkin": "2026-12-26",
+                                    "checkout": "2026-12-27"
+                                },
+                                "additionalneeds": "Breakfast"
+                            }
+                            """)
+                        .when()
+                        .post("/booking")
+                        .then()
+                        .statusCode(200)
+                        .extract()
+                        .path("bookingid");
+
+        // 2. Token holen
+        String token = getToken();
+
+        // 3. Buchung löschen
+        given()
+                .baseUri(BASE_URL)
+                .cookie("token", token)
+                .when()
+                .delete("/booking/" + bookingId)
+                .then()
+                .statusCode(201);
+
+        // 4. Prüfen, dass die Buchung weg ist
+        given()
+                .baseUri(BASE_URL)
+                .when()
+                .get("/booking/" + bookingId)
+                .then()
+                .statusCode(404);
+    }
+
+    private String getToken() {
+        return given()
+                .baseUri(BASE_URL)
+                .contentType(ContentType.JSON)
+                .body("""
+                        {
+                          "username": "admin",
+                          "password": "password123"
+                        }
+                        """)
+                .when()
+                .post("/auth")
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("token");
+    }
 }
